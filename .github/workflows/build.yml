@@ -10,7 +10,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
       - name: Unpack source zip if uploaded
-        run: if [ -f ManoharJarvis(3).zip ]; then unzip -o ManoharJarvis(3).zip; fi
+       run: unzip -o "ManoharJarvis (3).zip"
       - name: Download Sherpa-ONNX and models
         run: |
           G=https://github.com/k2-fsa/sherpa-onnx/releases/download
