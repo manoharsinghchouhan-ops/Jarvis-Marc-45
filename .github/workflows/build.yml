@@ -10,7 +10,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
       - name: Unpack source zip if uploaded
-       run: unzip -o "ManoharJarvis (3).zip"
+        run: |
+          best=$(for z in *.zip; do
+            v=$(unzip -p "$z" app/build.gradle.kts | grep -o 'versionCode = [0-9]' | grep -o '[0-9]$')
+            echo "${v:-0}|$z"
+          done | sort -t'|' -k1,1n | tail -1 | cut -d'|' -f2)
+          echo "Using: $best"
+          unzip -o "$best"
       - name: Download Sherpa-ONNX and models
         run: |
           G=https://github.com/k2-fsa/sherpa-onnx/releases/download
@@ -24,4 +30,4 @@ jobs:
           curl -fL -o $A/spk.onnx $G/speaker-recongition-models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: ManoharJarvis-debug-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: Jarvis-NEW-apk, path: app/build/outputs/apk/debug/app-debug.apk }
