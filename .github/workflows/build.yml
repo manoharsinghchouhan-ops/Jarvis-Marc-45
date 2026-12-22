@@ -1,1 +1,28 @@
-
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Unpack source zip if uploaded
+        run: if [ -f ManoharJarvis.zip ]; then unzip -o ManoharJarvis.zip; fi
+      - name: Download Sherpa-ONNX and models
+        run: |
+          G=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          M=sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
+          A=app/src/main/assets
+          mkdir -p app/libs $A/kws
+          curl -fL -o app/libs/sherpa-onnx.aar $G/v2.0.3/sherpa-onnx-2.0.3.aar
+          curl -fL $G/kws-models/$M.tar.bz2 | tar xj
+          for x in encoder decoder joiner; do cp $M/$x-epoch-12-avg-2-chunk-16-left-64.int8.onnx $A/kws/$x.onnx; done
+          cp $M/tokens.txt $A/kws/
+          curl -fL -o $A/spk.onnx $G/speaker-recongition-models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx
+      - run: gradle :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: ManoharJarvis-debug-apk, path: app/build/outputs/apk/debug/app-debug.apk }
