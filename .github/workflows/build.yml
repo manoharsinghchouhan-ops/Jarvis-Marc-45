@@ -12,11 +12,11 @@ jobs:
       - name: Unpack source zip if uploaded
         run: |
           best=$(for z in *.zip; do
-            v=$(unzip -p "$z" app/build.gradle.kts | grep -o 'versionCode = [0-9]' | grep -o '[0-9]$')
+            v=$(unzip -p "$z" app/build.gradle.kts | grep -oE 'versionCode = [0-9]+' | grep -oE '[0-9]+')
             echo "${v:-0}|$z"
           done | sort -t'|' -k1,1n | tail -1 | cut -d'|' -f2)
           echo "Using: $best"
-          unzip -o "$best"
+          unzip -o "$best" -x '.github/*'
       - name: Download Sherpa-ONNX and models
         run: |
           G=https://github.com/k2-fsa/sherpa-onnx/releases/download
